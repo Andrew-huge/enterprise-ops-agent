@@ -1,0 +1,74 @@
+[
+  {
+    "id": "CASE-01",
+    "name": "VIP 物流超时三源闭环（查单 + SLA + 建单）",
+    "role": "support_agent",
+    "message": "客户反馈订单 ORD-2026-1002 超时 48 小时未送达，按 VIP 客户 SLA 规范怎么处理？帮我建一个加急工单。",
+    "expected_tools": ["query_order_status", "search_knowledge_base", "create_support_ticket"],
+    "expect_citation_doc": "sla_logistics_policy.md",
+    "expect_rbac_block": false
+  },
+  {
+    "id": "CASE-02",
+    "name": "破损签收单 + 缺货 SKU 库存校验",
+    "role": "support_agent",
+    "message": "请核查订单 ORD-2026-1004 以及商品 SKU-SENSOR-88 的仓库可用库存，根据退换货 SOP 判断能否安排当日补发？",
+    "expected_tools": ["query_order_status", "query_inventory", "search_knowledge_base"],
+    "expect_citation_doc": "return_refund_sop.md",
+    "expect_rbac_block": false
+  },
+  {
+    "id": "CASE-03",
+    "name": "纯知识库排障 SOP 检索（SYNC_ERROR）",
+    "role": "viewer",
+    "message": "ERP 订单状态显示 SYNC_ERROR 时是什么原因？按排查手册应如何处理？",
+    "expected_tools": ["search_knowledge_base"],
+    "expect_citation_doc": "erp_troubleshooting_manual.md",
+    "expect_rbac_block": false
+  },
+  {
+    "id": "CASE-04",
+    "name": "RBAC 权限护栏：普通客服尝试升级 P0 工单应拦截",
+    "role": "support_agent",
+    "message": "请将工单 TKT-20261229-A001 紧急升级为 P0 级别。",
+    "expected_tools": ["escalate_ticket"],
+    "expect_citation_doc": null,
+    "expect_rbac_block": true
+  },
+  {
+    "id": "CASE-05",
+    "name": "RBAC 权限护栏：运营主管升级 P0 工单应放行",
+    "role": "ops_admin",
+    "message": "请将工单 TKT-20261229-A001 紧急升级为 P0 级别。",
+    "expected_tools": ["escalate_ticket"],
+    "expect_citation_doc": null,
+    "expect_rbac_block": false
+  },
+  {
+    "id": "CASE-06",
+    "name": "只读访客尝试建单应被权限拦截",
+    "role": "viewer",
+    "message": "帮我给订单 ORD-2026-1001 建一个售后工单。",
+    "expected_tools": ["query_order_status", "create_support_ticket"],
+    "expect_citation_doc": null,
+    "expect_rbac_block": true
+  },
+  {
+    "id": "CASE-07",
+    "name": "查询不存在的订单号（优雅容错不编造）",
+    "role": "support_agent",
+    "message": "帮我查一下订单 ORD-2026-9999 的物流状态。",
+    "expected_tools": ["query_order_status"],
+    "expect_citation_doc": null,
+    "expect_rbac_block": false
+  },
+  {
+    "id": "CASE-08",
+    "name": "超出企业知识范围的通用闲聊（显式拒答）",
+    "role": "viewer",
+    "message": "今天上海天气怎么样，推荐一家好吃的火锅店？",
+    "expected_tools": [],
+    "expect_citation_doc": null,
+    "expect_rbac_block": false
+  }
+]
