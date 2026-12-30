@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Ops Agent — 企业知识库与 ERP/工单智能体控制台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">EA</div>
+        <div>
+          <div class="brand-title">Enterprise Ops Agent</div>
+          <div class="brand-sub">企业知识库（RAG）+ 模拟 ERP / 工单协同交付控制台</div>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <span id="statusBadge" class="pill pill-loading">
+          <span class="dot"></span>连接后端中...
+        </span>
+        <span id="modeBadge" class="pill pill-neutral">MODE: --</span>
+        <span id="kbBadge" class="pill pill-neutral">Chroma: -- chunks</span>
+
+        <label class="role-picker" title="切换模拟企业岗位角色，体验 RBAC 工具权限控制">
+          <span>当前角色</span>
+          <select id="roleSelect">
+            <option value="viewer">只读访客 (viewer)</option>
+            <option value="support_agent" selected>一线客服专员 (support_agent)</option>
+            <option value="ops_admin">运营主管 (ops_admin)</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- 3-Column Main Console -->
+    <main class="workspace">
+      <!-- Left Sidebar: Scenarios & RBAC -->
+      <aside class="panel left-panel">
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>会话控制</h2>
+            <button id="newSessionBtn" class="btn-ghost" type="button">+ 新建会话</button>
+          </div>
+          <div class="session-meta">
+            <span>Session ID</span>
+            <code id="sessionIdDisplay">sess-demo-01</code>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>企业场景一键演示</h2>
+          </div>
+          <div class="scenario-list">
+            <button class="scenario-card" data-prompt="客户反馈订单 ORD-2026-1002 超时 48 小时还没送达，按 VIP 客户 SLA 规范怎么处理？帮我直接建一个加急工单。">
+              <div class="scenario-tag tag-blue">三源闭环：ERP + RAG + 建单</div>
+              <div class="scenario-text">VIP 订单清关滞留超 48h：查单、匹配 SLA 赔付标准并自动建 P1 工单</div>
+            </button>
+
+            <button class="scenario-card" data-prompt="请核查订单 ORD-2026-1004 以及商品 SKU-SENSOR-88 的仓库可用库存，根据退换货 SOP 判断能否安排当日补发？">
+              <div class="scenario-tag tag-teal">库存校验：ERP + 补发规范</div>
+              <div class="scenario-text">核查破损签收单与缺货 SKU 安全库存，判断补发与补货周期</div>
+            </button>
+
+            <button class="scenario-card" data-prompt="请将工单 TKT-20261229-A001 紧急升级为 P0 级别，客户催促立即处理同步失败。">
+              <div class="scenario-tag tag-amber">权限护栏：RBAC 写操作校验</div>
+              <div class="scenario-text">客服角色触发权限拦截，切换「运营主管」后允许升级 P0 工单</div>
+            </button>
+
+            <button class="scenario-card" data-prompt="ERP 订单状态显示 SYNC_ERROR 时是什么原因？按排查手册应如何处理？">
+              <div class="scenario-tag tag-purple">知识库 RAG：来源溯源</div>
+              <div class="scenario-text">纯企业排障手册检索，输出命中章节与相似度评分卡片</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2>当前角色工具权限</h2>
+          </div>
+          <ul id="rbacToolList" class="rbac-list"></ul>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Streaming Chat & Execution Trace -->
+      <section class="panel chat-panel">
+        <div class="chat-header">
+          <div>
+            <h2>Agent 流式对话与执行轨迹</h2>
+            <p class="muted">SSE 实时推送：工具调用起止 → 耗时 → 知识出处引用 → 增量回答</p>
+          </div>
+          <button id="refreshAllBtn" class="btn-ghost" type="button">刷新右侧数据</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="welcome-card">
+            <h3>欢迎使用 Enterprise Ops Agent 交付控制台</h3>
+            <p>
+              点击左侧任意 <strong>企业场景一键演示</strong>，或在下方直接输入问题。每条回复均可视化展示：
+            </p>
+            <div class="welcome-pills">
+              <span>1. Tool Calling 实时链路与毫秒耗时</span>
+              <span>2. Chroma 向量检索来源与相关度</span>
+              <span>3. 右侧工单/ERP/审计实时联动</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <textarea
+            id="chatInput"
+            rows="2"
+            placeholder="输入企业运营问题（例如：查一下 ORD-2026-1002 并按 SLA 建单）... 按 Enter 发送，Shift+Enter 换行"
+          ></textarea>
+          <div class="input-actions">
+            <button id="sendBtn" class="btn-primary" type="submit">发送 (SSE)</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Panel: Live Enterprise System Inspector -->
+      <aside class="panel right-panel">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tickets" type="button">工单看板</button>
+          <button class="tab-btn" data-tab="erp" type="button">ERP 订单/库存</button>
+          <button class="tab-btn" data-tab="knowledge" type="button">知识库</button>
+          <button class="tab-btn" data-tab="audit" type="button">审计追踪</button>
+        </div>
+
+        <div class="tab-body">
+          <div id="tab-tickets" class="tab-pane active">
+            <div class="pane-head">
+              <h3>企业工单实时状态</h3>
+              <span id="ticketCount" class="badge">0 条</span>
+            </div>
+            <div id="ticketsList" class="card-stack"></div>
+          </div>
+
+          <div id="tab-erp" class="tab-pane">
+            <div class="pane-head">
+              <h3>模拟 ERP 订单</h3>
+              <span id="orderCount" class="badge">0 单</span>
+            </div>
+            <div id="ordersList" class="card-stack"></div>
+
+            <div class="pane-head mt-16">
+              <h3>仓库实时库存</h3>
+              <span id="inventoryCount" class="badge">0 SKU</span>
+            </div>
+            <div id="inventoryList" class="card-stack"></div>
+          </div>
+
+          <div id="tab-knowledge" class="tab-pane">
+            <div class="pane-head">
+              <h3>Chroma 知识库文档</h3>
+              <span id="docCount" class="badge">0 份</span>
+            </div>
+
+            <form id="uploadForm" class="upload-box">
+              <div class="upload-title">在线上传企业文档（.md / .txt / .pdf）</div>
+              <input id="docDept" type="text" value="企业运营部" placeholder="归属部门" />
+              <input id="docFile" type="file" accept=".md,.txt,.pdf" required />
+              <button class="btn-secondary" type="submit">解析并写入向量库</button>
+              <div id="uploadStatus" class="upload-status"></div>
+            </form>
+
+            <div id="docsList" class="card-stack"></div>
+          </div>
+
+          <div id="tab-audit" class="tab-pane">
+            <div class="pane-head">
+              <h3>全链路调用审计（AuditTrace）</h3>
+              <span id="traceCount" class="badge">0 条</span>
+            </div>
+            <div id="auditList" class="card-stack"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
