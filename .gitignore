@@ -1,0 +1,61 @@
+# ==================== Python 环境与编译缓存 ====================
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ==================== 测试与代码检查缓存 ====================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==================== 敏感配置与密钥 ====================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# ==================== 本地向量库、数据库与运行时大文件 ====================
+data/
+chroma_db/
+chroma/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.hnsw
+*.parquet
+*.bin
+
+# ==================== 日志与临时文件 ====================
+logs/
+*.log
+tmp/
+temp/
+
+# ==================== IDE / 编辑器与操作系统缓存 ====================
+.vscode/
+.idea/
+.cursor/
+.windsurf/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==================== 前端构建产物（如后续扩展） ====================
+node_modules/

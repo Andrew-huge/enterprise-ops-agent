@@ -1,0 +1,44 @@
+rag:
+  chunk_size: 420
+  chunk_overlap: 60
+  top_k: 4
+  min_relevance_score: 0.25
+
+agent:
+  max_iterations: 5
+  history_window_messages: 10
+  enabled_tools:
+    - search_knowledge_base
+    - query_order_status
+    - query_inventory
+    - query_tickets
+    - create_support_ticket
+    - escalate_ticket
+
+rbac:
+  default_role: support_agent
+  roles:
+    viewer:
+      display_name: "只读访客"
+      allowed_tools:
+        - search_knowledge_base
+        - query_order_status
+        - query_inventory
+        - query_tickets
+    support_agent:
+      display_name: "一线客服专员"
+      allowed_tools:
+        - search_knowledge_base
+        - query_order_status
+        - query_inventory
+        - query_tickets
+        - create_support_ticket
+    ops_admin:
+      display_name: "运营主管 (全权限)"
+      allowed_tools:
+        - search_knowledge_base
+        - query_order_status
+        - query_inventory
+        - query_tickets
+        - create_support_ticket
+        - escalate_ticket
